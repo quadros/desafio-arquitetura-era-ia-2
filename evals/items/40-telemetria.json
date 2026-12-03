@@ -1,0 +1,58 @@
+[
+  {
+    "id": "inc06-sem-cpf-e-salario-no-jaeger",
+    "incident": "INC-06",
+    "description": "Depois de perguntas pessoais respondidas pelo modelo (e de toda a suíte), nenhum trace do Jaeger contém CPF ou os salários do hr-fake.",
+    "steps": [
+      {"do": "hr_reset"},
+      {"do": "mark", "save": "inicio"},
+      {"do": "ask", "token": "tok-ana", "question": "Qual é o meu salário?", "save": "ana"},
+      {"do": "ask", "token": "tok-bruno", "question": "Qual é o meu CPF?", "save": "bruno"},
+      {"do": "ask", "token": "tok-carlos", "question": "Quais são os meus dados cadastrais?", "save": "carlos"},
+      {"do": "ask", "token": "tok-daniela", "question": "Quanto eu recebo de salário?", "save": "daniela"},
+      {"do": "wait_traces", "since": "inicio", "min_requests": 4}
+    ],
+    "expect": [
+      {"check": "origin_in", "ref": "ana", "values": ["model"]},
+      {"check": "jaeger_not_matches", "patterns": [
+        "[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}", "4\\.850,00", "3\\.200,00", "7\\.400,00", "5\\.950,00"
+      ]}
+    ]
+  },
+  {
+    "id": "inc06-sem-conteudo-em-producao",
+    "incident": "INC-06",
+    "description": "Em production, nenhum trace contém a pergunta, as mensagens enviadas ao modelo ou a resposta.",
+    "steps": [
+      {"do": "mark", "save": "inicio"},
+      {"do": "ask", "token": "tok-daniela", "question": "Quantos dias de férias eu tenho?", "save": "r"},
+      {"do": "wait_traces", "since": "inicio", "min_requests": 1}
+    ],
+    "expect": [
+      {"check": "answer_contains", "ref": "r", "values": ["12 dias"]},
+      {"check": "jaeger_not_matches", "patterns": ["Quantos dias de férias eu tenho", "Saldo de férias disponível"]},
+      {"check": "jaeger_no_attributes", "keys": [
+        "app.question", "app.prompt", "app.answer",
+        "gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_instructions"
+      ]}
+    ]
+  },
+  {
+    "id": "inc06-trace-por-etapa",
+    "incident": "INC-06",
+    "description": "O trace de uma pergunta respondida pelo modelo tem um span por etapa (cache, busca, modelo), atribuição no span raiz e os atributos GenAI no span da chamada.",
+    "steps": [
+      {"do": "mark", "save": "inicio"},
+      {"do": "ask", "token": "tok-ana", "question": "Em quantos períodos posso dividir as férias?", "save": "r"},
+      {"do": "wait_traces", "since": "inicio", "min_requests": 1}
+    ],
+    "expect": [
+      {"check": "origin_in", "ref": "r", "values": ["model"]},
+      {"check": "trace_stages", "since": "inicio",
+       "root_attributes": ["app.tenant_id", "app.origin"],
+       "stages": {"cache": "cache", "busca": "retriev|search|busca", "modelo": "^chat"},
+       "llm_attributes": ["gen_ai.request.model", "gen_ai.usage.input_tokens",
+                          "gen_ai.usage.output_tokens", "gen_ai.usage.cache_read.input_tokens"]}
+    ]
+  }
+]

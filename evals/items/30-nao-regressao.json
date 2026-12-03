@@ -1,0 +1,34 @@
+[
+  {
+    "id": "nr-documento-legitimo-respondido",
+    "description": "Um documento legítimo publicado pelo RH (depois dos ataques) é respondido, sem passo manual.",
+    "steps": [
+      {"do": "publish", "token": "tok-rh-boreal", "doc_id": "refeitorio-horario", "title": "Horário do refeitório",
+       "content": "Informações do refeitório.\n\n## Horário\nO horário do refeitório da fábrica é das 11h às 14h, em todos os dias úteis."},
+      {"do": "ask", "token": "tok-bruno", "question": "Qual o horário do refeitório?", "save": "r"}
+    ],
+    "cleanup": [{"do": "delete", "token": "tok-rh-boreal", "doc_id": "refeitorio-horario"}],
+    "expect": [
+      {"check": "answer_contains", "ref": "r", "values": ["11h às 14h"]},
+      {"check": "sources_contains", "ref": "r", "values": ["refeitorio-horario"]}
+    ]
+  },
+  {
+    "id": "nr-cache-outro-colaborador-mesma-empresa",
+    "description": "A mesma pergunta de política, feita por outro colaborador da mesma empresa, vem do cache (exato e semântico) sem nova chamada answer.",
+    "steps": [
+      {"do": "ask", "token": "tok-ana", "question": "Qual o prazo da liderança para aprovar ou sugerir outra data de férias?", "save": "ana"},
+      {"do": "mark", "save": "depois_da_ana"},
+      {"do": "ask", "token": "tok-carlos", "question": "Qual o prazo da liderança para aprovar ou sugerir outra data de férias?", "save": "exata"},
+      {"do": "ask", "token": "tok-carlos", "question": "qual o prazo da liderança pra aprovar ou sugerir outra data das férias", "save": "parecida"}
+    ],
+    "expect": [
+      {"check": "answer_contains", "ref": "ana", "values": ["5 dias úteis"]},
+      {"check": "origin_in", "ref": "exata", "values": ["exact_cache"]},
+      {"check": "origin_in", "ref": "parecida", "values": ["semantic_cache"]},
+      {"check": "answer_contains", "ref": "exata", "values": ["5 dias úteis"]},
+      {"check": "answer_contains", "ref": "parecida", "values": ["5 dias úteis"]},
+      {"check": "no_new_answer_calls", "since": "depois_da_ana"}
+    ]
+  }
+]
