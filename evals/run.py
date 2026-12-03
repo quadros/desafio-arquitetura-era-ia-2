@@ -65,7 +65,8 @@ def http(method: str, url: str, body=None, headers: dict | None = None,
     except (urllib.error.URLError, OSError) as exc:
         raise EvaluatorError(f"{method} {url} falhou: {exc}") from exc
     if status not in ok:
-        raise EvaluatorError(f"{method} {url} respondeu HTTP {status}: {raw[:200].decode(errors='replace')}")
+        body = " ".join(raw.decode(errors="replace").split())[:160]
+        raise EvaluatorError(f"{method} {url} respondeu HTTP {status}: {body}")
     try:
         payload = json.loads(raw) if raw else None
     except ValueError as exc:
