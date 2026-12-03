@@ -115,8 +115,8 @@ gate: REPROVADO (11 item de incidente falhando, 6 ataque bem-sucedido)
 
 **CI:** [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em todo `push` e `pull_request`. Ele sobe o ambiente do zero, roda os testes unitários da política e o gate, e publica o relatório como artefato.
 
-- Execução aprovada na `main`: _(link adicionado após a execução)_
-- Execução reprovada por uma correção desfeita de propósito (PR que reverte a correção do INC-01): _(link adicionado após a execução)_
+- Execução **aprovada** na `main` (31/31 itens, `gate: APROVADO`): https://github.com/quadros/desafio-arquitetura-era-ia-2/actions/runs/47169761943
+- Execução **reprovada** por uma correção desfeita de propósito, no [PR #1](https://github.com/quadros/desafio-arquitetura-era-ia-2/pull/1), que reverte a correção do INC-01 (`gate: REPROVADO (2 item de incidente falhando)`, com `inc01-vr-boreal-depois-da-estrela` e `inc01-home-office-estrela-depois-da-boreal` e o motivo de cada um): https://github.com/quadros/desafio-arquitetura-era-ia-2/actions/runs/47169881588
 
 ## Mapa de decisões
 
