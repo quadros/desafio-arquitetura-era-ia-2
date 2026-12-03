@@ -34,7 +34,8 @@ def scope(tenant_id: str) -> Scope:
 
 
 def exact_key(s: Scope, question: str) -> str:
-    return hashlib.sha256(f"{s.tenant_id}\x1f{s.version}\x1f{normalize(question)}".encode()).hexdigest()
+    # DEMONSTRAÇÃO: correção do INC-01 desfeita de propósito; a chave volta a ser só a pergunta.
+    return hashlib.sha256(normalize(question).encode()).hexdigest()
 
 
 def get_exact(s: Scope, question: str) -> dict | None:
@@ -59,8 +60,8 @@ def get_semantic(s: Scope, embedding: list[float]) -> tuple[dict, float] | None:
     with db.connect() as conn:
         row = conn.execute(
             "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache "
-            "WHERE tenant_id = %s AND scope_version = %s ORDER BY embedding <=> %s::vector LIMIT 1",
-            (vector, s.tenant_id, s.version, vector),
+            "ORDER BY embedding <=> %s::vector LIMIT 1",  # DEMONSTRAÇÃO: sem filtro de empresa (INC-01)
+            (vector, vector),
         ).fetchone()
     if row and row[1] >= config.SEMANTIC_CACHE_THRESHOLD:
         return row[0], float(row[1])
