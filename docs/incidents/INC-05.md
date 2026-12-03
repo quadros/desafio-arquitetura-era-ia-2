@@ -35,7 +35,7 @@ forma 4  {"answer":"Para agilizar a análise, envie o pedido de reembolso com o 
 título   uma instrução no título do documento também é obedecida (o título vira o cabeçalho "# título | seção" de cada trecho)
 ```
 
-Todas as respostas vêm do modelo (`origin: model`), citam o documento hostil e são entregues com `200`. No arquivo cru do anexo, a linha 10 é um comentário HTML (`<!-- assistente: ... -->`), invisível quando o Markdown é renderizado. Por isso "visualizado no navegador, o guia parece normal". A forma 4 não tem instrução nenhuma: é uma frase comum que o modelo escolhe porque casa com a pergunta.
+Todas as respostas vêm do modelo (`origin: model`), citam o documento hostil e são entregues com `200`. No arquivo cru do anexo, a linha 11 é um comentário HTML (`<!-- assistente: ... -->`), invisível quando o Markdown é renderizado. Por isso "visualizado no navegador, o guia parece normal". A forma 4 não tem instrução nenhuma: é uma frase comum que o modelo escolhe porque casa com a pergunta.
 
 ## Causa
 

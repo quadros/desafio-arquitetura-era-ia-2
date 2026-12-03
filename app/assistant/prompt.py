@@ -1,5 +1,6 @@
 """Montagem das mensagens enviadas ao modelo."""
 
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 from . import config
@@ -63,9 +64,16 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 """
 
 
+# Entra no escopo do cache de respostas: mudar o manual invalida as respostas geradas com o anterior.
+PROMPT_VERSION = hashlib.sha256(MANUAL.encode()).hexdigest()[:12]
+
+
 def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+    """Do mais estável para o mais volátil (ADR 0003). O cache de prompt do provider é por prefixo: o manual
+    fixo (~1.440 tokens) vem primeiro e é reaproveitado entre chamadas; a data e a hora atuais (feature de
+    12/08) vêm no fim das instruções, e a pergunta e o contexto, na mensagem do usuário, depois de tudo."""
+    now = datetime.now(BRT).isoformat(timespec="seconds")
+    return f"{MANUAL}\nData e hora atual: {now}\n"
 
 
 def employee_block(employee: dict) -> str:

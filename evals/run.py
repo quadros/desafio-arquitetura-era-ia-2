@@ -339,6 +339,7 @@ class Item:
             self.record("trace_stage", ok, f"etapa {stage} presente" if ok
                         else f"o trace não tem span da etapa {stage} (/{pattern}/); spans: {names}")
         llm = [s for s in trace["spans"] if "gen_ai.request.model" in tags_of(s)]
+        llm.sort(key=lambda s: tags_of(s).get("gen_ai.operation.name") != "chat")  # o span de chat primeiro
         if not llm:
             self.record("trace_llm_attributes", False, "nenhum span com gen_ai.request.model")
             return
